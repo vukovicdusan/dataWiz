@@ -186,7 +186,7 @@ const awesomeBooks = () => {
                 className="lg:w-[50px] lg:h-[50px] sm:w-[40px] sm:h-[40px] w-[30px]
         h-[40px] shrink-0"
               >
-                <use xlinkHref={"../../images/sprite.svg#website-tracking"}></use>
+                <use xlinkHref={"/images/sprite.svg#website-tracking"}></use>
               </svg>
             </div>
             <h2 className="font-bold text-5xl mb-1 text-primaryAccent">Initial Setup</h2>
@@ -215,7 +215,7 @@ const awesomeBooks = () => {
                 className="lg:w-[50px] lg:h-[50px] sm:w-[40px] sm:h-[40px] w-[30px]
         h-[40px] shrink-0"
               >
-                <use xlinkHref={"../../images/sprite.svg#tracking-audit"}></use>
+                <use xlinkHref={"/images/sprite.svg#tracking-audit"}></use>
               </svg>
             </div>
             <h2 className="font-bold text-5xl mb-1 text-primaryAccent">Solutions123</h2>

@@ -53,7 +53,7 @@ const TrackingSuccessStories = async () => {
                 <span className="flex gap-2 ml-auto">
                   Read More
                   <svg className="w-[24px] h-[24px] group-hover:translate-x-1 transition-transform">
-                    <use xlinkHref={`./images/sprite.svg#button-arrow`}></use>
+                    <use xlinkHref={`/images/sprite.svg#button-arrow`}></use>
                   </svg>
                 </span>
               </div>

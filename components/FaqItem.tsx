@@ -29,7 +29,7 @@ const FaqItem = (props: TFaqItemProps) => {
               open ? "rotate-[135deg]" : ""
             }`}
           >
-            <use xlinkHref={`./images/sprite.svg#plus`}></use>
+            <use xlinkHref={`/images/sprite.svg#plus`}></use>
           </svg>
         </button>
       </h2>

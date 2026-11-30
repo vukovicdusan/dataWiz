@@ -31,7 +31,7 @@ const Footer = () => {
                   href="https://www.upwork.com/freelancers/knezevicigor"
                 >
                   {/* <svg className="w-[50px] h-[50px] shrink-0 hover:-translate-y-2 transition-transform duration-200">
-                    <use xlinkHref={`./images/sprite.svg#upwork`}></use>
+                    <use xlinkHref={`/images/sprite.svg#upwork`}></use>
                   </svg> */}
                   <Image
                     className="shrink-0 hover:-translate-y-2 transition-transform duration-200"
@@ -65,7 +65,7 @@ const Footer = () => {
                   href="https://www.instagram.com/analyticsbydatawiz/"
                 >
                   {/* <svg className="w-[50px] h-[50px] shrink-0 hover:-translate-y-2 transition-transform duration-200">
-                    <use xlinkHref={`./images/sprite.svg#instagram`}></use>
+                    <use xlinkHref={`/images/sprite.svg#instagram`}></use>
                   </svg> */}
                   <Image
                     className="shrink-0 hover:-translate-y-2 transition-transform duration-200"
@@ -83,7 +83,7 @@ const Footer = () => {
                   href="https://www.linkedin.com/company/thedatawiz/"
                 >
                   {/* <svg className="w-[50px] h-[50px] shrink-0 hover:-translate-y-2 transition-transform duration-200">
-                    <use xlinkHref={`./images/sprite.svg#linkedin`}></use>
+                    <use xlinkHref={`/images/sprite.svg#linkedin`}></use>
                   </svg> */}
                   <Image
                     className="shrink-0 hover:-translate-y-2 transition-transform duration-200"

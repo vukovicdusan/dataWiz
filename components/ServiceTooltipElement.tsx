@@ -54,7 +54,7 @@ const ServiceTooltipElement = (props: TServiceTooltipElement) => {
       className="relative flex flex-nowrap basis-[44%] cursor-pointer underline underline-offset-4 decoration-primaryAccent hover:text-primaryAccent transition-colors"
     >
       <svg className="w-[24px] h-[24px] shrink-0">
-        <use xlinkHref={`./images/sprite.svg#dot-line`}></use>
+        <use xlinkHref={`/images/sprite.svg#dot-line`}></use>
       </svg>
       <button className="contents">{props.title}</button>
       <div
@@ -69,7 +69,7 @@ const ServiceTooltipElement = (props: TServiceTooltipElement) => {
           <h4 className="font-bold">{props.title}</h4>
           <button onClick={tooltipCloseHandler}>
             <svg className="w-[24px] h-[24px] shrink-0 rotate-45 fill-white">
-              <use xlinkHref={`./images/sprite.svg#plus`}></use>
+              <use xlinkHref={`/images/sprite.svg#plus`}></use>
             </svg>
           </button>
         </div>

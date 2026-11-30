@@ -15,7 +15,7 @@ const ServiceBox = (props: TServiceBoxProps) => {
           className="lg:w-[80px] lg:h-[80px] sm:w-[70px] sm:h-[70px] w-[40px]
         h-[40px] shrink-0"
         >
-          <use xlinkHref={`./images/sprite.svg#${props.icon}`}></use>
+          <use xlinkHref={`/images/sprite.svg#${props.icon}`}></use>
         </svg>
         <div>
           <h4 className="font-bold text-xl">{props.service}</h4>

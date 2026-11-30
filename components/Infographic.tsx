@@ -44,7 +44,7 @@ const Infographic = () => {
 				}
 			>
 				<svg>
-					<use xlinkHref={"./images/sprite.svg#rocket"}></use>
+					<use xlinkHref={"/images/sprite.svg#rocket"}></use>
 				</svg>
 			</div>
 			{processes.map((process, index) => (

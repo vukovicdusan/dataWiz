@@ -29,7 +29,7 @@ const FaqsLimiter: React.FC<{ faqs: FaqType[] }> = ({ faqs }) => {
         >
           Show More
           <svg className="w-[20px] h-[20px] fill-primaryAccent">
-            <use xlinkHref={`./images/sprite.svg#plus`}></use>
+            <use xlinkHref={`/images/sprite.svg#plus`}></use>
           </svg>
         </button>
       ) : (
