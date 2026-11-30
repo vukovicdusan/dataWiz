@@ -89,13 +89,13 @@ project_results:
         description: ""
       - title: ""
         description: ""
-    additional_improvements:
-      intro: ""
-      items:
-        - title: ""
-          description: ""
-        - title: ""
-          description: ""
+  additional_improvements:
+    intro: ""
+    items:
+      - title: ""
+        description: ""
+      - title: ""
+        description: ""
 client_experience:
   review_text: ""
   client_name: ""

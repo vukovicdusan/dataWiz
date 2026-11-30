@@ -5,6 +5,7 @@ import { z } from "zod";
 
 const KpiSchema = z.object({
   title: z.string().min(1),
+  beforeNumber: z.string().optional(),
   number: z.number(),
   afterNumber: z.string().optional().default(""),
 });

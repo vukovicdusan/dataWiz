@@ -9,6 +9,7 @@ const contentDirectory = path.join(process.cwd(), "content", "case-studies");
 const KpiSchema = z.object({
   title: z.string().min(1),
   number: z.number(),
+  decimals: z.number().int().nonnegative().optional(),
   beforeNumber: z.string().optional(),
   afterNumber: z.string().optional(),
 });
@@ -27,7 +28,7 @@ const TableCellSchema = z.union([
   z.number(),
   z.object({
     value: z.union([z.string(), z.number()]),
-    tone: z.enum(["default", "red", "green", "blue"]).optional(),
+    tone: z.enum(["default", "red", "green", "blue", "yellow"]).optional(),
   }),
 ]);
 
@@ -72,7 +73,7 @@ const TestimonialSchema = z.object({
 
 const TemplateToneSchema = z.preprocess(
   (value) => (value === "" ? undefined : value),
-  z.enum(["default", "red", "green", "blue"]).optional(),
+  z.enum(["default", "red", "green", "blue", "yellow"]).optional(),
 );
 
 const TemplateMetricSchema = z.object({
@@ -91,6 +92,11 @@ const TemplateOutcomeSchema = z.object({
   final_outcome_tone: TemplateToneSchema,
   uplift: z.string().default(""),
   uplift_tone: TemplateToneSchema,
+});
+
+const TemplateAdditionalImprovementsSchema = z.object({
+  intro: z.string().optional(),
+  items: z.array(ContentItemSchema).default([]),
 });
 
 const TemplateCaseStudySchema = z.object({
@@ -119,30 +125,31 @@ const TemplateCaseStudySchema = z.object({
       consent_note: z.string().optional(),
       business_impact: z.array(ContentItemSchema).default([]),
     }),
-    attribution_improvement: z.object({
-      project_outcomes: z.array(TemplateOutcomeSchema).default([]),
-      consent_note: z.string().optional(),
-      business_impact: z.array(ContentItemSchema).default([]),
-    }),
+    attribution_improvement: z
+      .object({
+        project_outcomes: z.array(TemplateOutcomeSchema).default([]),
+        consent_note: z.string().optional(),
+        business_impact: z.array(ContentItemSchema).default([]),
+      })
+      .optional(),
     overcoming_tracking_restrictions: z.object({
       use_tracking_prevention: z.string().default(""),
       use_tracking_prevention_tone: TemplateToneSchema,
       other_tone: TemplateToneSchema,
       note: z.string().optional(),
       business_impact: z.array(ContentItemSchema).default([]),
-      additional_improvements: z
-        .object({
-          intro: z.string().optional(),
-          items: z.array(ContentItemSchema).default([]),
-        })
-        .optional(),
+      // Legacy location: older files nested additional improvements here.
+      additional_improvements: TemplateAdditionalImprovementsSchema.optional(),
     }),
+    additional_improvements: TemplateAdditionalImprovementsSchema.optional(),
   }),
-  client_experience: z.object({
-    review_text: z.string().optional(),
-    client_name: z.string().optional(),
-    client_position: z.string().optional(),
-  }),
+  client_experience: z
+    .object({
+      review_text: z.string().optional(),
+      client_name: z.string().optional(),
+      client_position: z.string().optional(),
+    })
+    .optional(),
 });
 
 const CaseStudySchema = z.object({
@@ -173,7 +180,17 @@ const CaseStudySchema = z.object({
 });
 
 function normalizeLogoPath(logoFile: string): string {
-  return logoFile.startsWith("/") ? logoFile : `/images/${logoFile}`;
+  return logoFile.startsWith("/") ? logoFile : `/images/case-studies/Logos/${logoFile}`;
+}
+
+function normalizeWebsite(website?: string): string | undefined {
+  const trimmed = website?.trim();
+
+  if (!trimmed) {
+    return undefined;
+  }
+
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 function categoryFromTemplate(categories: string[]): string {
@@ -191,6 +208,7 @@ function metricToKpi(title: string, value: string): CaseStudyKpi | null {
     title,
     beforeNumber: match[1] || undefined,
     number: Number(match[2]),
+    decimals: match[2].split(".")[1]?.length ?? 0,
     afterNumber: match[3] || undefined,
   };
 }
@@ -238,6 +256,10 @@ function normalizeTemplateCaseStudy(
   const trackingPreventionValue =
     caseStudy.project_results.overcoming_tracking_restrictions.use_tracking_prevention;
   const trackingPrevention = percentageValue(trackingPreventionValue);
+  const attribution = caseStudy.project_results.attribution_improvement;
+  const additionalImprovements =
+    caseStudy.project_results.additional_improvements ??
+    caseStudy.project_results.overcoming_tracking_restrictions.additional_improvements;
 
   const featuredKpis = [
     metricToKpi("Data Accuracy", caseStudy.top_metrics.data_accuracy),
@@ -250,7 +272,7 @@ function normalizeTemplateCaseStudy(
     slug: caseStudy.slug,
     category: categoryFromTemplate(caseStudy.categories),
     logo: normalizeLogoPath(caseStudy.logo_file),
-    website: caseStudy.website,
+    website: normalizeWebsite(caseStudy.website),
     metaTitle: `DataWiz - Success Stories - ${caseStudy.client}`,
     metaDescription: `How DataWiz helped ${caseStudy.client} improve tracking accuracy, attribution, and marketing data resilience.`,
     featuredKpis,
@@ -263,8 +285,7 @@ function normalizeTemplateCaseStudy(
     understandingMetrics: understandingMetrics
       .map(metricToContentItem)
       .filter((item): item is CaseStudyContentItem => Boolean(item)),
-    additionalImprovements:
-      caseStudy.project_results.overcoming_tracking_restrictions.additional_improvements,
+    additionalImprovements,
     results: [
       {
         title: "Data Accuracy",
@@ -287,13 +308,15 @@ function normalizeTemplateCaseStudy(
           ...caseStudy.project_results.data_accuracy.business_impact,
         ].filter((item): item is CaseStudyContentItem => Boolean(item)),
       },
+      ...(attribution && attribution.project_outcomes.length > 0
+        ? [
       {
         title: "Attribution Improvement",
-        visual: "table",
+        visual: "table" as const,
         reverse: true,
         table: {
           columns: ["PLATFORM", "HEALTH", "BASELINE", "PROJECT TARGET", "FINAL OUTCOME", "UPLIFT"],
-          rows: caseStudy.project_results.attribution_improvement.project_outcomes.map(
+          rows: attribution.project_outcomes.map(
             (outcome) => ({
               cells: [
                 outcome.platform,
@@ -307,10 +330,12 @@ function normalizeTemplateCaseStudy(
           ),
         },
         items: [
-          optionalItem("Consent Note", caseStudy.project_results.attribution_improvement.consent_note),
-          ...caseStudy.project_results.attribution_improvement.business_impact,
+          optionalItem("Consent Note", attribution.consent_note),
+          ...attribution.business_impact,
         ].filter((item): item is CaseStudyContentItem => Boolean(item)),
       },
+          ]
+        : []),
       ...(trackingPreventionValue
         ? [
             {
@@ -345,7 +370,7 @@ function normalizeTemplateCaseStudy(
             },
           ]),
     ],
-    testimonial: caseStudy.client_experience.review_text
+    testimonial: caseStudy.client_experience?.review_text
       ? {
           quote: caseStudy.client_experience.review_text,
           name: caseStudy.client_experience.client_name,
@@ -453,7 +478,11 @@ async function getLegacyTrackingCaseStudies(): Promise<CaseStudyListItem[]> {
     category: "tracking",
     logo: item.logo,
     caseStudyFile: item.case_study,
-    featuredKpis: item.kpis,
+    featuredKpis: item.kpis.map((kpi) =>
+      kpi.beforeNumber === undefined && /improvement/i.test(kpi.title) && kpi.number > 0
+        ? { ...kpi, beforeNumber: "+" }
+        : kpi,
+    ),
     legacyPdfOnly: true,
   }));
 }

@@ -423,6 +423,7 @@ export default function CaseStudyPage({ caseStudy }: CaseStudyPageProps) {
                     <KpiCounter
                       key={kpi.title}
                       beforeNumber={kpi.beforeNumber}
+                      decimals={kpi.decimals}
                       number={kpi.number}
                       afterNumber={kpi.afterNumber}
                       title={kpi.title}

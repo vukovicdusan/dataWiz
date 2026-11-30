@@ -64,6 +64,8 @@ const TrackingSuccessStories = async () => {
                     <KpiCounter
                       key={kpi.title}
                       size={"sm"}
+                      beforeNumber={kpi.beforeNumber}
+                      decimals={kpi.decimals}
                       number={kpi.number}
                       afterNumber={kpi.afterNumber}
                       title={kpi.title}

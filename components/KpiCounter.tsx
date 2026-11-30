@@ -4,6 +4,7 @@ import CountUp from "react-countup";
 
 type kpiPropsType = {
   number: number;
+  decimals?: number;
   beforeNumber?: string;
   afterNumber?: string;
   title: string;
@@ -13,6 +14,8 @@ type kpiPropsType = {
 
 const KpiCounter = (props: kpiPropsType) => {
   const colorClass = props.color ?? "text-primaryAccent";
+  const decimals =
+    props.decimals ?? (String(props.number).split(".")[1]?.length ?? 0);
   let kpiLg = (
     <div className="text-center border border-white rounded-3xl py-4 md:py-6 px-4 w-[20rem]">
       <p className={`text-6xl md:text-8xl font-bold ${colorClass} mb-2`}>
@@ -22,6 +25,7 @@ const KpiCounter = (props: kpiPropsType) => {
           scrollSpyOnce={true}
           start={0}
           end={props.number}
+          decimals={decimals}
           duration={2}
         />
         {props.afterNumber}
@@ -38,6 +42,7 @@ const KpiCounter = (props: kpiPropsType) => {
           scrollSpyOnce={true}
           start={0}
           end={props.number}
+          decimals={decimals}
           duration={2}
         />
         {props.afterNumber}

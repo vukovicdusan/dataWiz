@@ -82,23 +82,23 @@ project_results:
         description: "Server-side tracking bypasses current tracking restrictions, ensuring high data accuracy and attribution."
       - title: "Future Resilience:"
         description: "As tracking prevention systems evolve, server-side tracking provides a future-proof solution."
-    additional_improvements:
-      intro: "Beyond measurable gains in tracking accuracy, attribution, tracking prevention mitigation, and site speed, the project delivered several structural and strategic improvements that significantly strengthened the overall tracking foundation."
-      items:
-        - title: "New Events:"
-          description: "Added previously untracked events to capture key user interactions across the customer journey, enabling more granular segmentation and remarketing."
-        - title: "New Parameters:"
-          description: "Introduced additional parameters to enrich events with more context, supporting advanced remarketing and deeper analysis."
-        - title: "Clean Setup:"
-          description: "Simplified and standardized the tracking setup by removing legacy issues, reducing complexity, and ensuring clear ownership and long-term scalability."
-        - title: "Integrations:"
-          description: "Aligned analytics and advertising platforms to ensure consistent event logic, reliable data flow, and platform readiness."
-        - title: "Data Enrichment:"
-          description: "Enhanced events with additional first-party and contextual data to improve attribution, audience building, and performance optimization."
+  additional_improvements:
+    intro: "Beyond measurable gains in tracking accuracy, attribution, tracking prevention mitigation, and site speed, the project delivered several structural and strategic improvements that significantly strengthened the overall tracking foundation."
+    items:
+      - title: "New Events:"
+        description: "Added previously untracked events to capture key user interactions across the customer journey, enabling more granular segmentation and remarketing."
+      - title: "New Parameters:"
+        description: "Introduced additional parameters to enrich events with more context, supporting advanced remarketing and deeper analysis."
+      - title: "Clean Setup:"
+        description: "Simplified and standardized the tracking setup by removing legacy issues, reducing complexity, and ensuring clear ownership and long-term scalability."
+      - title: "Integrations:"
+        description: "Aligned analytics and advertising platforms to ensure consistent event logic, reliable data flow, and platform readiness."
+      - title: "Data Enrichment:"
+        description: "Enhanced events with additional first-party and contextual data to improve attribution, audience building, and performance optimization."
 client_experience:
   review_text: "Great service and excellent knowledge of the domain, would definitely pick again."
   client_name: "Manos K."
   client_position: "CEO & Founder"
 ---
 
-The Red Dog Company tracking case study content is generated from this Markdown file.
+Arcweave tracking case study content is generated from this Markdown file.

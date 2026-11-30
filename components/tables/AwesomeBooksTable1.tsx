@@ -37,6 +37,10 @@ function getCellClassName(
     return "text-green-400";
   }
 
+  if (tone === "yellow") {
+    return "text-yellow-400";
+  }
+
   if (tone === "blue") {
     return "text-blue-400";
   }

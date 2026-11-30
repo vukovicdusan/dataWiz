@@ -1,0 +1,110 @@
+---
+client: "ArdMoor"
+slug: "ardmoor"
+type: "improved"
+categories:
+  - "Tracking"
+  - "Shopify"
+website: "ardmoor.co.uk"
+logo_file: "ardmoor.jpg"
+top_metrics:
+  data_accuracy: "97.9%"
+  accuracy_improvement: "+22.0%"
+project_overview:
+  meet_the_client: "ArdMoor is an online retailer of field sports clothing and footwear for shooting, stalking, countrywear, and farm workwear, stocking brands such as Hoggs of Fife, Härkila, and Ridgeline. The company is based in North Berwick, East Lothian."
+  challenges:
+    - title: "Low Data Accuracy"
+      description: "Leads to weaker ad performance and misguided decisions."
+    - title: "Messy Tracking Setup"
+      description: "Difficult to manage, causes data interference and double-counting."
+    - title: "Critically High Bot Traffic"
+      description: "Artificially increases traffic and events, reducing data reliability and negatively impacting campaign performance and SEO."
+  objectives:
+    - title: "High Data Accuracy"
+      description: "Reliable tracking improves ad performance and enables confident decision-making."
+    - title: "Clean & Centralized Tracking Setup"
+      description: "A simplified, centralized setup reduces errors, eliminates data issues, and streamlines optimization."
+    - title: "Bot-Free Data"
+      description: "Filtering out bot activity ensures data reflects real users, improving attribution and overall marketing performance."
+  initial_setup:
+    - title: "Tracking Configuration"
+      description: "GA4, Google Ads, and Meta Ads all used Shopify's native integrations."
+    - title: "Tracking Method"
+      description: "The client relied on client-side tracking, which is vulnerable to being blocked by ad blockers, iOS privacy restrictions, and other tracking prevention mechanisms. This results in lower data accuracy and weaker attribution across marketing platforms."
+    - title: "GDPR Compliance"
+      description: "Consent was managed using ConsentMo, but user choices were not respected, and consent signals were not configured correctly. As a result, the setup was not GDPR compliant and led to data collection issues."
+  solutions:
+    - title: "Tracking Configuration"
+      description: "All tracking was centralized using Google Tag Manager (GTM) to manage all tracking in one place. We also leveraged Stape's app to implement e-commerce dataLayers, which relies on customer events."
+    - title: "Tracking Method"
+      description: "A custom server-side tracking setup was implemented using Stape. This approach enhances data accuracy, improves attribution, provides more control over data, allows for data enrichment, and even slightly improves site speed."
+    - title: "GDPR Compliance"
+      description: "Consent Mode was implemented using Cookiebot as the CMP. This ensures GDPR compliance, keeps marketing platforms functioning correctly, and retains as much data as possible."
+project_results:
+  understanding_metrics:
+    - description: "Data Accuracy: Measures the percentage of actual purchases that are successfully recorded in each platform. The data accuracy should be as close to 100% as possible, but we should also avoid inflated data."
+    - description: "Accuracy Improvement: Shows the percentage increase in data accuracy after the project, averaged across all marketing platforms."
+    - description: "Overcoming Tracking Restrictions: Represents the percentage of users who use a tracking prevention system. While not all of these users necessarily block tracking right now, it reflects the potential for data loss."
+  data_accuracy:
+    project_outcomes:
+      - platform: "GA4"
+        baseline: "73.9%"
+        baseline_tone: "red"
+        project_target: "90%"
+        final_outcome: "97.8%"
+        final_outcome_tone: "green"
+        uplift: "+23.9% events"
+        uplift_tone: "green"
+      - platform: "Google Ads"
+        baseline: "~76.2%"
+        baseline_tone: "red"
+        project_target: "90%"
+        final_outcome: "~97.8%"
+        final_outcome_tone: "green"
+        uplift: "+21.6% events"
+        uplift_tone: "green"
+      - platform: "Meta Ads"
+        baseline: "77.6%"
+        baseline_tone: "red"
+        project_target: "90%"
+        final_outcome: "98.2%"
+        final_outcome_tone: "green"
+        uplift: "+20.6% events"
+        uplift_tone: "green"
+    industry_average_note: "* The industry average is 70%."
+    consent_note: "** The final outcome was calculated before consent mode implementation."
+    business_impact:
+      - title: "Ad Performance"
+        description: "With more conversion data, ad platforms can optimize targeting, bidding, and delivery more effectively, maximizing return on ad spend and reducing wasted budget."
+      - title: "Data Analysis"
+        description: "More data ensures we get the full picture, so we don't miss important insights and can more effectively analyze and optimize marketing and website performance."
+  overcoming_tracking_restrictions:
+    use_tracking_prevention: "43.2%"
+    use_tracking_prevention_tone: "red"
+    other_tone: "green"
+    note: "We bypassed these restrictions with server-side tracking."
+    business_impact:
+      - title: "Tracking Accuracy"
+        description: "Server-side tracking bypasses current tracking restrictions, ensuring high data accuracy and attribution."
+      - title: "Future Resilience"
+        description: "As tracking prevention systems evolve, server-side tracking provides a future-proof solution."
+  additional_improvements:
+    intro: "Beyond measurable gains in tracking accuracy, attribution, tracking prevention mitigation, and site speed, the project delivered several structural and strategic improvements that significantly strengthened the overall tracking foundation."
+    items:
+      - title: "New Events"
+        description: "Added previously untracked events to capture key user interactions across the customer journey, enabling more granular segmentation and remarketing."
+      - title: "New Parameters"
+        description: "Introduced additional parameters to enrich events with more context, supporting advanced remarketing and deeper analysis."
+      - title: "Clean Setup"
+        description: "Simplified and standardized the tracking setup by removing legacy issues, reducing complexity, and ensuring clear ownership and long-term scalability."
+      - title: "Integrations"
+        description: "Aligned analytics and advertising platforms to ensure consistent event logic, reliable data flow, and platform readiness."
+      - title: "Data Enrichment"
+        description: "Enhanced events with additional first-party and contextual data to improve attribution, audience building, and performance optimization."
+client_experience:
+  review_text: "We've had a great experience working with DataWiz to improve the accuracy of our tracking and reporting. Igor has been extremely helpful throughout the process, always responding quickly to questions and providing clear, knowledgeable advice. One of the biggest benefits has been identifying and filtering out bot traffic from our GA4 analytics, giving us a much clearer and more reliable picture of genuine website activity. This has made a real difference to the quality of our data and our confidence in using it to make informed business decisions. Professional, responsive and knowledgeable. We'd happily recommend Igor and DataWiz to anyone looking to improve their analytics and tracking."
+  client_name: "Caroline C."
+  client_position: "Ecommerce & Web Trading Manager"
+---
+
+Case study content is generated from this Markdown file.
