@@ -177,6 +177,8 @@ const CaseStudySchema = z.object({
   name: z.string().min(1),
   slug: z.string().min(1),
   category: z.string().default("tracking"),
+  platform: z.string().optional(),
+  type: z.enum(["improved", "implemented"]).default("improved"),
   logo: z.string().min(1),
   website: z.string().optional(),
   metaTitle: z.string().optional(),
@@ -367,6 +369,8 @@ function normalizeTemplateCaseStudy(
     name: caseStudy.client,
     slug: caseStudy.slug,
     category: categoryFromTemplate(caseStudy.categories),
+    platform: caseStudy.categories[1],
+    type: caseStudy.type,
     logo: normalizeLogoPath(caseStudy.logo_file),
     website: normalizeWebsite(caseStudy.website),
     metaTitle: `DataWiz - Success Stories - ${caseStudy.client}`,
@@ -478,7 +482,16 @@ export type CaseStudyListItem = Pick<
   | "metaTitle"
   | "metaDescription"
   | "featuredKpis"
+  | "intro"
+  | "platform"
+  | "type"
 >;
+
+// Tag shown on the case study list. Placeholder wording: the client will pick the final labels.
+export const CASE_STUDY_TYPE_LABELS: Record<CaseStudy["type"], string> = {
+  improved: "Optimized Setup",
+  implemented: "Built From Scratch",
+};
 
 async function getMarkdownFiles(directory: string): Promise<string[]> {
   const entries = await fs.readdir(directory, { withFileTypes: true });
@@ -552,6 +565,9 @@ export async function getAllCaseStudies(): Promise<CaseStudyListItem[]> {
     metaTitle: caseStudy.metaTitle,
     metaDescription: caseStudy.metaDescription,
     featuredKpis: caseStudy.featuredKpis,
+    intro: caseStudy.intro,
+    platform: caseStudy.platform,
+    type: caseStudy.type,
   }));
 }
 
