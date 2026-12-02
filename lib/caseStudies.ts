@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
-import { getTrackingCaseStudiesArchive } from "./caseStudiesTracking";
 
 const contentDirectory = path.join(process.cwd(), "content", "case-studies");
 
@@ -63,6 +62,8 @@ const ResultSectionSchema = z.object({
   chart: ChartSchema.optional(),
   reverse: z.boolean().optional(),
   note: z.string().optional(),
+  hiddenMobileColumn: z.number().int().positive().optional(),
+  hideFirstColumn: z.boolean().optional(),
 });
 
 const TestimonialSchema = z.object({
@@ -78,8 +79,12 @@ const TemplateToneSchema = z.preprocess(
 
 const TemplateMetricSchema = z.object({
   data_accuracy: z.string().default(""),
+  // type: "improved"
   accuracy_improvement: z.string().default(""),
   attribution_improvement: z.string().default(""),
+  // type: "implemented"
+  accuracy_above_industry_avg: z.string().default(""),
+  attribution_above_goal: z.string().default(""),
 });
 
 const TemplateOutcomeSchema = z.object({
@@ -92,6 +97,18 @@ const TemplateOutcomeSchema = z.object({
   final_outcome_tone: TemplateToneSchema,
   uplift: z.string().default(""),
   uplift_tone: TemplateToneSchema,
+  // type: "implemented"
+  industry_average: z.string().default(""),
+  above_industry: z.string().default(""),
+  above_industry_tone: TemplateToneSchema,
+  above_goal: z.string().default(""),
+  above_goal_tone: TemplateToneSchema,
+});
+
+const TemplateAttributionSchema = z.object({
+  project_outcomes: z.array(TemplateOutcomeSchema).default([]),
+  consent_note: z.string().optional(),
+  business_impact: z.array(ContentItemSchema).default([]),
 });
 
 const TemplateAdditionalImprovementsSchema = z.object({
@@ -102,6 +119,9 @@ const TemplateAdditionalImprovementsSchema = z.object({
 const TemplateCaseStudySchema = z.object({
   client: z.string().min(1),
   slug: z.string().min(1),
+  // "improved": we fixed an existing setup (baseline -> uplift).
+  // "implemented": we built tracking from scratch (compared to industry average / goal).
+  type: z.enum(["improved", "implemented"]).default("improved"),
   categories: z.array(z.string().min(1)).default(["Tracking"]),
   website: z.string().optional(),
   logo_file: z.string().min(1),
@@ -109,6 +129,8 @@ const TemplateCaseStudySchema = z.object({
     data_accuracy: "",
     accuracy_improvement: "",
     attribution_improvement: "",
+    accuracy_above_industry_avg: "",
+    attribution_above_goal: "",
   }),
   project_overview: z.object({
     meet_the_client: z.string().optional(),
@@ -116,6 +138,9 @@ const TemplateCaseStudySchema = z.object({
     objectives: z.array(ContentItemSchema).default([]),
     initial_setup: z.array(ContentItemSchema).default([]),
     solutions: z.array(ContentItemSchema).default([]),
+    // type: "implemented"
+    project_goals: z.array(ContentItemSchema).default([]),
+    implementation: z.array(ContentItemSchema).default([]),
   }),
   project_results: z.object({
     understanding_metrics: z.array(MetricDescriptionSchema).default([]),
@@ -125,13 +150,9 @@ const TemplateCaseStudySchema = z.object({
       consent_note: z.string().optional(),
       business_impact: z.array(ContentItemSchema).default([]),
     }),
-    attribution_improvement: z
-      .object({
-        project_outcomes: z.array(TemplateOutcomeSchema).default([]),
-        consent_note: z.string().optional(),
-        business_impact: z.array(ContentItemSchema).default([]),
-      })
-      .optional(),
+    attribution_improvement: TemplateAttributionSchema.optional(),
+    // type: "implemented"
+    marketing_attribution: TemplateAttributionSchema.optional(),
     overcoming_tracking_restrictions: z.object({
       use_tracking_prevention: z.string().default(""),
       use_tracking_prevention_tone: TemplateToneSchema,
@@ -160,7 +181,6 @@ const CaseStudySchema = z.object({
   website: z.string().optional(),
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
-  caseStudyFile: z.string().optional(),
   featuredKpis: z.array(KpiSchema).default([]),
   projectStats: z.array(KpiSchema).default([]),
   intro: z.string().optional(),
@@ -168,6 +188,14 @@ const CaseStudySchema = z.object({
   objectives: z.array(ContentItemSchema).default([]),
   initialSetup: z.array(ContentItemSchema).default([]),
   solutions: z.array(ContentItemSchema).default([]),
+  overviewTitles: z
+    .object({
+      challenges: z.string().optional(),
+      objectives: z.string().optional(),
+      initialSetup: z.string().optional(),
+      solutions: z.string().optional(),
+    })
+    .optional(),
   understandingMetrics: z.array(ContentItemSchema).default([]),
   additionalImprovements: z
     .object({
@@ -256,16 +284,84 @@ function normalizeTemplateCaseStudy(
   const trackingPreventionValue =
     caseStudy.project_results.overcoming_tracking_restrictions.use_tracking_prevention;
   const trackingPrevention = percentageValue(trackingPreventionValue);
-  const attribution = caseStudy.project_results.attribution_improvement;
+  const implemented = caseStudy.type === "implemented";
+  const overview = caseStudy.project_overview;
+  const attribution = implemented
+    ? caseStudy.project_results.marketing_attribution
+    : caseStudy.project_results.attribution_improvement;
   const additionalImprovements =
     caseStudy.project_results.additional_improvements ??
     caseStudy.project_results.overcoming_tracking_restrictions.additional_improvements;
 
-  const featuredKpis = [
-    metricToKpi("Data Accuracy", caseStudy.top_metrics.data_accuracy),
-    metricToKpi("Accuracy Improvement", caseStudy.top_metrics.accuracy_improvement),
-    metricToKpi("Attribution Improvement", caseStudy.top_metrics.attribution_improvement),
-  ].filter((kpi): kpi is CaseStudyKpi => Boolean(kpi));
+  const metrics = caseStudy.top_metrics;
+  const featuredKpis = (
+    implemented
+      ? [
+          metricToKpi("Data Accuracy", metrics.data_accuracy),
+          metricToKpi("Accuracy Above Industry Avg.", metrics.accuracy_above_industry_avg),
+          metricToKpi("Attribution Above Goal", metrics.attribution_above_goal),
+        ]
+      : [
+          metricToKpi("Data Accuracy", metrics.data_accuracy),
+          metricToKpi("Accuracy Improvement", metrics.accuracy_improvement),
+          metricToKpi("Attribution Improvement", metrics.attribution_improvement),
+        ]
+  ).filter((kpi): kpi is CaseStudyKpi => Boolean(kpi));
+
+  const dataAccuracyTable = implemented
+    ? {
+        columns: ["PLATFORM", "INDUSTRY AVERAGE", "PROJECT TARGET", "FINAL OUTCOME", "ABOVE INDUSTRY"],
+        rows: caseStudy.project_results.data_accuracy.project_outcomes.map((outcome) => ({
+          cells: [
+            outcome.platform,
+            outcome.industry_average,
+            outcome.project_target,
+            withTone(outcome.final_outcome, outcome.final_outcome_tone),
+            withTone(outcome.above_industry, outcome.above_industry_tone),
+          ],
+        })),
+      }
+    : {
+        columns: ["PLATFORM", "BASELINE", "PROJECT TARGET", "FINAL OUTCOME", "UPLIFT"],
+        rows: caseStudy.project_results.data_accuracy.project_outcomes.map((outcome) => ({
+          cells: [
+            outcome.platform,
+            withTone(outcome.baseline, outcome.baseline_tone),
+            outcome.project_target,
+            withTone(outcome.final_outcome, outcome.final_outcome_tone),
+            withTone(outcome.uplift, outcome.uplift_tone),
+          ],
+        })),
+      };
+
+  const attributionTable = !attribution
+    ? undefined
+    : implemented
+      ? {
+          columns: ["PLATFORM", "HEALTH", "PROJECT TARGET", "FINAL OUTCOME", "ABOVE GOAL"],
+          rows: attribution.project_outcomes.map((outcome) => ({
+            cells: [
+              outcome.platform,
+              outcome.health ?? "",
+              outcome.project_target,
+              withTone(outcome.final_outcome, outcome.final_outcome_tone),
+              withTone(outcome.above_goal, outcome.above_goal_tone),
+            ],
+          })),
+        }
+      : {
+          columns: ["PLATFORM", "HEALTH", "BASELINE", "PROJECT TARGET", "FINAL OUTCOME", "UPLIFT"],
+          rows: attribution.project_outcomes.map((outcome) => ({
+            cells: [
+              outcome.platform,
+              outcome.health ?? "",
+              withTone(outcome.baseline, outcome.baseline_tone),
+              outcome.project_target,
+              withTone(outcome.final_outcome, outcome.final_outcome_tone),
+              withTone(outcome.uplift, outcome.uplift_tone),
+            ],
+          })),
+        };
 
   return {
     name: caseStudy.client,
@@ -278,10 +374,13 @@ function normalizeTemplateCaseStudy(
     featuredKpis,
     projectStats: [],
     intro: caseStudy.project_overview.meet_the_client,
-    challenges: caseStudy.project_overview.challenges,
-    objectives: caseStudy.project_overview.objectives,
-    initialSetup: caseStudy.project_overview.initial_setup,
-    solutions: caseStudy.project_overview.solutions,
+    challenges: overview.challenges,
+    objectives: implemented ? overview.project_goals : overview.objectives,
+    initialSetup: overview.initial_setup,
+    solutions: implemented ? overview.implementation : overview.solutions,
+    overviewTitles: implemented
+      ? { objectives: "Project Goals", solutions: "Implementation" }
+      : undefined,
     understandingMetrics: understandingMetrics
       .map(metricToContentItem)
       .filter((item): item is CaseStudyContentItem => Boolean(item)),
@@ -290,45 +389,24 @@ function normalizeTemplateCaseStudy(
       {
         title: "Data Accuracy",
         visual: "table",
-        table: {
-          columns: ["PLATFORM", "BASELINE", "PROJECT TARGET", "FINAL OUTCOME", "UPLIFT"],
-          rows: caseStudy.project_results.data_accuracy.project_outcomes.map((outcome) => ({
-            cells: [
-              outcome.platform,
-              withTone(outcome.baseline, outcome.baseline_tone),
-              outcome.project_target,
-              withTone(outcome.final_outcome, outcome.final_outcome_tone),
-              withTone(outcome.uplift, outcome.uplift_tone),
-            ],
-          })),
-        },
+        table: dataAccuracyTable,
+        hiddenMobileColumn: 3,
         note: caseStudy.project_results.data_accuracy.industry_average_note,
         items: [
           optionalItem("Consent Note", caseStudy.project_results.data_accuracy.consent_note),
           ...caseStudy.project_results.data_accuracy.business_impact,
         ].filter((item): item is CaseStudyContentItem => Boolean(item)),
       },
-      ...(attribution && attribution.project_outcomes.length > 0
+      ...(attribution && attributionTable && attribution.project_outcomes.length > 0
         ? [
       {
-        title: "Attribution Improvement",
+        title: implemented ? "Marketing Attribution" : "Attribution Improvement",
         visual: "table" as const,
         reverse: true,
-        table: {
-          columns: ["PLATFORM", "HEALTH", "BASELINE", "PROJECT TARGET", "FINAL OUTCOME", "UPLIFT"],
-          rows: attribution.project_outcomes.map(
-            (outcome) => ({
-              cells: [
-                outcome.platform,
-                outcome.health ?? "",
-                withTone(outcome.baseline, outcome.baseline_tone),
-                outcome.project_target,
-                withTone(outcome.final_outcome, outcome.final_outcome_tone),
-                withTone(outcome.uplift, outcome.uplift_tone),
-              ],
-            }),
-          ),
-        },
+        table: attributionTable,
+        hideFirstColumn: true,
+        // After hiding PLATFORM: hide FINAL OUTCOME (improved) / PROJECT TARGET (implemented) on mobile.
+        hiddenMobileColumn: implemented ? 2 : 4,
         items: [
           optionalItem("Consent Note", attribution.consent_note),
           ...attribution.business_impact,
@@ -399,11 +477,8 @@ export type CaseStudyListItem = Pick<
   | "website"
   | "metaTitle"
   | "metaDescription"
-  | "caseStudyFile"
   | "featuredKpis"
-> & {
-  legacyPdfOnly?: boolean;
-};
+>;
 
 async function getMarkdownFiles(directory: string): Promise<string[]> {
   const entries = await fs.readdir(directory, { withFileTypes: true });
@@ -427,10 +502,6 @@ async function getMarkdownFiles(directory: string): Promise<string[]> {
 }
 
 async function readCaseStudyFile(filePath: string): Promise<CaseStudy | null> {
-  if (path.basename(filePath) === "archive.md") {
-    return null;
-  }
-
   const raw = await fs.readFile(filePath, "utf8");
   const { content, data } = matter(raw);
   const templateParsed = TemplateCaseStudySchema.safeParse(data);
@@ -469,31 +540,10 @@ async function getMarkdownCaseStudies(): Promise<CaseStudy[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function getLegacyTrackingCaseStudies(): Promise<CaseStudyListItem[]> {
-  const archive = await getTrackingCaseStudiesArchive();
-
-  return archive.items.map((item) => ({
-    name: item.name,
-    slug: item.slug,
-    category: "tracking",
-    logo: item.logo,
-    caseStudyFile: item.case_study,
-    featuredKpis: item.kpis.map((kpi) =>
-      kpi.beforeNumber === undefined && /improvement/i.test(kpi.title) && kpi.number > 0
-        ? { ...kpi, beforeNumber: "+" }
-        : kpi,
-    ),
-    legacyPdfOnly: true,
-  }));
-}
-
 export async function getAllCaseStudies(): Promise<CaseStudyListItem[]> {
-  const [markdownCaseStudies, legacyCaseStudies] = await Promise.all([
-    getMarkdownCaseStudies(),
-    getLegacyTrackingCaseStudies(),
-  ]);
+  const caseStudies = await getMarkdownCaseStudies();
 
-  const markdownItems = markdownCaseStudies.map((caseStudy) => ({
+  return caseStudies.map((caseStudy) => ({
     name: caseStudy.name,
     slug: caseStudy.slug,
     category: caseStudy.category,
@@ -501,14 +551,8 @@ export async function getAllCaseStudies(): Promise<CaseStudyListItem[]> {
     website: caseStudy.website,
     metaTitle: caseStudy.metaTitle,
     metaDescription: caseStudy.metaDescription,
-    caseStudyFile: caseStudy.caseStudyFile,
     featuredKpis: caseStudy.featuredKpis,
   }));
-
-  const markdownSlugs = new Set(markdownItems.map((item) => item.slug));
-  const legacyItems = legacyCaseStudies.filter((item) => !markdownSlugs.has(item.slug));
-
-  return [...markdownItems, ...legacyItems];
 }
 
 export async function getCaseStudyBySlug(slug: string): Promise<CaseStudy | undefined> {

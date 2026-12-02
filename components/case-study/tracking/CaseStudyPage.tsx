@@ -176,12 +176,14 @@ function DetailSection({ title, items = [], tone, icon }: DetailSectionProps) {
 function ResultVisual({ section }: { section: CaseStudyResultSection }) {
   if (section.visual === "awesomeBooksTable1" || section.visual === "table") {
     const hiddenMobileColumn =
-      section.title === "Data Accuracy"
+      section.hiddenMobileColumn ??
+      (section.title === "Data Accuracy"
         ? 3
         : section.title === "Attribution Improvement"
           ? 4
-          : undefined;
-    const hideFirstColumn = section.title === "Attribution Improvement";
+          : undefined);
+    const hideFirstColumn =
+      section.hideFirstColumn ?? section.title === "Attribution Improvement";
 
     return (
       <div className="flex flex-col gap-3">
@@ -325,6 +327,18 @@ export default function CaseStudyPage({ caseStudy }: CaseStudyPageProps) {
     caseStudy.projectStats.length > 0
       ? caseStudy.projectStats
       : caseStudy.featuredKpis;
+  // Show the overview sections that have content two per row, so a case study
+  // without e.g. Challenges/Initial Setup doesn't leave half-empty rows.
+  const overviewSections: DetailSectionProps[] = [
+    { title: caseStudy.overviewTitles?.challenges ?? "Challenges", items: caseStudy.challenges, tone: "red", icon: "warning" },
+    { title: caseStudy.overviewTitles?.objectives ?? "Objectives", items: caseStudy.objectives, tone: "green", icon: "rocket" },
+    { title: caseStudy.overviewTitles?.initialSetup ?? "Initial Setup", items: caseStudy.initialSetup, tone: "red", icon: "tracking" },
+    { title: caseStudy.overviewTitles?.solutions ?? "Solutions", items: caseStudy.solutions, tone: "green", icon: "audit" },
+  ].filter((section) => (section.items?.length ?? 0) > 0) as DetailSectionProps[];
+  const overviewRows: DetailSectionProps[][] = [];
+  for (let i = 0; i < overviewSections.length; i += 2) {
+    overviewRows.push(overviewSections.slice(i, i + 2));
+  }
   const regularResults = caseStudy.results.filter(
     (section) => section.visual !== "doughnutAB" && section.visual !== "chart",
   );
@@ -379,35 +393,16 @@ export default function CaseStudyPage({ caseStudy }: CaseStudyPageProps) {
         </Wrapper>
       </section>
 
-      <section className="relative mx-auto mt-10 flex flex-wrap items-top justify-between gap-10 py-10 md:flex-nowrap">
-        <DetailSection
-          title="Challenges"
-          items={caseStudy.challenges}
-          tone="red"
-          icon="warning"
-        />
-        <DetailSection
-          title="Objectives"
-          items={caseStudy.objectives}
-          tone="green"
-          icon="rocket"
-        />
-      </section>
-
-      <section className="relative mx-auto mt-10 flex flex-wrap items-start justify-between gap-10 py-10 md:flex-nowrap">
-        <DetailSection
-          title="Initial Setup"
-          items={caseStudy.initialSetup}
-          tone="red"
-          icon="tracking"
-        />
-        <DetailSection
-          title="Solutions"
-          items={caseStudy.solutions}
-          tone="green"
-          icon="audit"
-        />
-      </section>
+      {overviewRows.map((row, rowIndex) => (
+        <section
+          key={rowIndex}
+          className="relative mx-auto mt-10 flex flex-wrap items-start justify-between gap-10 py-10 md:flex-nowrap"
+        >
+          {row.map((section) => (
+            <DetailSection key={section.title} {...section} />
+          ))}
+        </section>
+      ))}
 
       {regularResults.length > 0 || projectStats.length > 0 ? (
         <>

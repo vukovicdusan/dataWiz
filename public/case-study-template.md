@@ -1,6 +1,7 @@
 ---
 client: ""
 slug: ""
+type: "improved"
 categories:
   - "Tracking"
   - "Custom Site"
